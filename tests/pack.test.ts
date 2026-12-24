@@ -37,7 +37,7 @@ test('npm tgz packages install offline into fresh directories without shared wor
   assert.ok(process.env.npm_execpath, 'Run using npm test');
   for (const name of ['mcp']) {
     const directory = await mkdtemp(join(tmpdir(), `ccdb-pack-${name}-`));
-    const archive = resolve('dist/releases/ccdb-mcp-2.0.4.tgz');
+    const archive = resolve('dist/releases/ccdb-mcp-2.0.5.tgz');
     const install = await run(
       process.execPath,
       [
@@ -64,7 +64,7 @@ test('npm tgz packages install offline into fresh directories without shared wor
     );
     assert.deepEqual(metadata.bin, { 'ccdb-mcp': 'dist/main.mjs' });
     assert.equal(metadata.name, 'ccdb-mcp');
-    assert.equal(metadata.version, '2.0.4');
+    assert.equal(metadata.version, '2.0.5');
     const installed = join(directory, 'node_modules/ccdb-mcp/dist/main.mjs');
     const result = await run(process.execPath, [installed, '--version'], directory);
     assert.equal(result.code, 0, result.err);
