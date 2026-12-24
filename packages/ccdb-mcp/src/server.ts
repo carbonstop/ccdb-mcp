@@ -52,7 +52,7 @@ export function createServer(
   scopes?: readonly string[],
 ): McpServer {
   const server = new McpServer(
-    { name: 'ccdb-mcp', version: '2.0.4' },
+    { name: 'ccdb-mcp', version: '2.0.5' },
     {
       capabilities: { tools: {} },
       instructions:

@@ -12,7 +12,7 @@ Release only after company/license approval, backend acceptance and package revi
 npm ci
 npm run verify
 npm login --registry=https://registry.npmjs.org/
-npm publish ./dist/releases/ccdb-mcp-2.0.4.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./dist/releases/ccdb-mcp-2.0.5.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 The npm account must be allowed to publish the new package name. Never publish the private development root. The `ccdb-client` npm dependency is bundled during build and released separately from its own repository. This does not deploy the remote gateway/backend. Package publication is not performed by build/test/CI.
