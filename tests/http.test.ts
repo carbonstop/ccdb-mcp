@@ -119,6 +119,39 @@ function parseResponse(text: string) {
   assert.ok(data, text);
   return JSON.parse(data.slice(5));
 }
+test('HTTP discovery exposes only the CCDB tools authorized by this credential', async () => {
+  const app = createHttpApplication(settings('http://127.0.0.1:1/internal/ccdb/mcp/execute'));
+  for (const identity of [
+    {},
+    {
+      authType: 'API_KEY',
+      keyId: 'csk_test',
+      keyVersion: 'a'.repeat(64),
+      grantId: undefined,
+      grantVersion: undefined,
+      clientId: undefined,
+    },
+  ]) {
+    const signed = ticket({ ...identity, scopes: ['ccdb.factor.read'] });
+    const response = await app(request('tools/list', {}, signed));
+    const tools = parseResponse(await response.text()).result.tools;
+    assert.equal(tools.length, 1);
+    assert.equal(tools[0].name, 'get_emission_factor_detail');
+    assert.equal(
+      (
+        await app(
+          request(
+            'tools/call',
+            { name: 'search_emission_factors', arguments: { query: '电力' } },
+            signed,
+          ),
+        )
+      ).status,
+      403,
+    );
+  }
+});
+
 test('official Streamable HTTP client initializes, lists and calls tools without sessions', async () => {
   const f = await fixture((c, r) => {
     if (c.path !== '/internal/ccdb/mcp/execute') return false;
