@@ -157,7 +157,7 @@ async function executeProtocolRequest(
     },
     fetcher,
   );
-  const handler = createMcpHandler((context) => createServer(client, context), {
+  const handler = createMcpHandler((context) => createServer(client, context, claims.scopes), {
     legacy: 'stateless',
     maxSubscriptions: 0,
   });

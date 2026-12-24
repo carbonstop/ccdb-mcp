@@ -46,7 +46,11 @@ export async function toolResult(
     };
   }
 }
-export function createServer(client: FactorClient, context?: McpRequestContext): McpServer {
+export function createServer(
+  client: FactorClient,
+  context?: McpRequestContext,
+  scopes?: readonly string[],
+): McpServer {
   const server = new McpServer(
     { name: 'ccdb-mcp', version: '2.0.4' },
     {
@@ -63,34 +67,36 @@ export function createServer(client: FactorClient, context?: McpRequestContext):
     idempotentHint: true,
     openWorldHint: true,
   };
-  server.registerTool(
-    'search_emission_factors',
-    {
-      title: '查询 CCDB 排放因子',
-      description:
-        '按具体关键词和可选地区、年份、来源条件检索 CCDB 候选因子。候选不是最终推荐；使用因子时核对详情。回答中每个展示的因子名称都应以返回的 detailUrl 提供可点击链接，比较表各行也保留链接，不只输出 ID。缺失链接不编造。不能全库遍历。',
-      inputSchema: searchSchema,
-      outputSchema: searchResponseSchema
-        .partial()
-        .extend({ error: toolErrorSchema.shape.error.optional() }),
-      annotations,
-    },
-    (input, ctx) => toolResult(() => client.search(input, ctx.mcpReq.signal)),
-  );
-  server.registerTool(
-    'get_emission_factor_detail',
-    {
-      title: '读取 CCDB 因子详情',
-      description:
-        '用搜索返回的字符串 factorId 获取完整 CCDB 详情、单位、来源和适用范围。保留所有扩展字段及受限值；回答后以返回的 detailUrl 提供“在 Carbon Agent 查看该因子”链接。数值受限时说明限制，不承诺登录或注册后解锁。',
-      inputSchema: detailInputSchema,
-      outputSchema: detailResponseSchema
-        .partial()
-        .extend({ error: toolErrorSchema.shape.error.optional() }),
-      annotations,
-    },
-    (input, ctx) =>
-      toolResult(() => client.detail(input.factorId, input.language, ctx.mcpReq.signal)),
-  );
+  if (!scopes || scopes.includes('ccdb.factor.search'))
+    server.registerTool(
+      'search_emission_factors',
+      {
+        title: '查询 CCDB 排放因子',
+        description:
+          '按具体关键词和可选地区、年份、来源条件检索 CCDB 候选因子。候选不是最终推荐；使用因子时核对详情。回答中每个展示的因子名称都应以返回的 detailUrl 提供可点击链接，比较表各行也保留链接，不只输出 ID。缺失链接不编造。不能全库遍历。',
+        inputSchema: searchSchema,
+        outputSchema: searchResponseSchema
+          .partial()
+          .extend({ error: toolErrorSchema.shape.error.optional() }),
+        annotations,
+      },
+      (input, ctx) => toolResult(() => client.search(input, ctx.mcpReq.signal)),
+    );
+  if (!scopes || scopes.includes('ccdb.factor.read'))
+    server.registerTool(
+      'get_emission_factor_detail',
+      {
+        title: '读取 CCDB 因子详情',
+        description:
+          '用搜索返回的字符串 factorId 获取完整 CCDB 详情、单位、来源和适用范围。保留所有扩展字段及受限值；回答后以返回的 detailUrl 提供“在 Carbon Agent 查看该因子”链接。数值受限时说明限制，不承诺登录或注册后解锁。',
+        inputSchema: detailInputSchema,
+        outputSchema: detailResponseSchema
+          .partial()
+          .extend({ error: toolErrorSchema.shape.error.optional() }),
+        annotations,
+      },
+      (input, ctx) =>
+        toolResult(() => client.detail(input.factorId, input.language, ctx.mcpReq.signal)),
+    );
   return server;
 }
